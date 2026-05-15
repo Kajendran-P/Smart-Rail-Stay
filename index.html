@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailRest - Railway Room Booking</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Background Pattern -->
+    <div class="bg-pattern"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Processing your request...</p>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <div class="header-top">
+            Indian Railways - Retiring Room Booking Portal | Toll Free: 1800-111-139
+        </div>
+        <div class="header-main">
+            <a href="#" class="logo" onclick="navigateTo('login')">
+                <div class="logo-icon">
+                    <img src="public-transport.png" alt="" width="50px">
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">RailRest</span>
+                    <span class="logo-tagline">Railway Room Booking</span>
+                </div>
+            </a>
+            <nav class="nav-actions">
+                <div class="user-menu hidden" id="userMenu">
+                    <button class="user-btn" onclick="toggleUserDropdown()">
+                        <span id="userName">User</span>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <button class="dropdown-item" onclick="openProfileModal()">My Profile</button>
+                        <button class="dropdown-item" onclick="navigateTo('booking')">My Bookings</button>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+
+    <!-- LOGIN PAGE -->
+
+    <main class="page active" id="loginPage">
+        <section class="login-page">
+            <div class="login-bg"></div>
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>Welcome to RailRest</h1>
+                    <p>Enter your PNR to access retiring room booking</p>
+                </div>
+                <div class="login-body">
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="pnrInput">PNR Number</label>
+                            <input type="text" id="pnrInput" class="form-input" placeholder="Enter 10-digit PNR number"
+                                maxlength="10" pattern="[0-9]{10}" required autocomplete="off">
+                            <p class="form-hint">PNR can be found on your train ticket</p>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full btn-lg">Verify and Continue</button>
+                    </form>
+                    <div class="login-footer">
+                        <p>Admin access? <a href="#" onclick="openAdminLogin()">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <!-- BOOKING PAGE -->
+
+    <main class="page" id="bookingPage">
+        <section class="booking-page">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Book Your Retiring Room</h1>
+                    <p>Select from available rooms at your destination station</p>
+                </div>
+
+                <!-- Train Info Banner -->
+                <div class="train-banner">
+                    <div class="train-info">
+                        <div class="train-icon">
+                            <img src="train.png" alt="" width="55px">
+                        </div>
+                        <div class="train-details">
+                            <h3>Madurai Express - 12301</h3>
+                            <p>Madurai to chennai | PNR : 24746320</p>
+                        </div>
+                    </div>
+                    <div class="train-status">
+                        <span class="status-badge status-on-time">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="12" r="10" />
+                            </svg>
+                            On Time
+                        </span>
+                        <p class="countdown" id="arrivalCountdown">Arriving in 2h 45m</p>
+                    </div>
+                </div>
+                <div class="booking-grid">
+                    <!-- Room Selection -->
+                    <div class="rooms-section">
+                        <h3 class="section-title">Select Room Type</h3>
+                        <div class="rooms-grid" id="roomsGrid">
+                            <!-- Room cards will be dynamically generated -->
+                        </div>
+
+                        <!-- Date & Time Selection -->
+                        <div class="datetime-section">
+                            <h3 class="section-title">Select Date and Duration</h3>
+                            <div class="datetime-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Check-in Date</label>
+                                    <input type="date" id="checkInDate" class="form-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Check-in Time</label>
+                                    <input type="time" id="checkInTime" class="form-input" required>
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label class="form-label">Booking Duration</label>
+                                <div class="slot-options" id="slotOptions">
+                                    <div class="slot-option selected" data-hours="3" onclick="selectSlot(this)">
+                                        <div class="slot-duration">3 Hours</div>
+                                    </div>
+                                    <div class="slot-option" data-hours="6" onclick="selectSlot(this)">
+                                        <div class="slot-duration">6 Hours</div>
+                                    </div>
+                                    <div class="slot-option" data-hours="12" onclick="selectSlot(this)">
+                                        <div class="slot-duration">12 Hours</div>
+                                    </div>
+                                    <div class="slot-option" data-hours="24" onclick="selectSlot(this)">
+                                        <div class="slot-duration">24 Hours</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Availability Stats -->
+                    <div class="availability-stats" style="margin-bottom: 300px; margin-top: 50px;" >
+                        <div class="stat-card" style="background: linear-gradient(135deg, #243264 0%, #c81711 100%);">
+                            <div class="stat-header">
+                                <span class="stat-title" style="color: white;">AC Rooms</span>
+                                <div class="stat-icon blue">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: white;">
+                                        <path
+                                            d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="acRoomsCount" style="color: white;">12</div>
+                            <div class="stat-label" style="color: white;">Available</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #243264 0%, #c81711 100%);">
+                            <div class="stat-header">
+                                <span class="stat-title" style="color: white;">Non-AC Rooms</span>
+                                <div class="stat-icon red" style="color: white;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="nonAcRoomsCount" style="color: white;">8</div>
+                            <div class="stat-label" style="color: white;">Available</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #243264 0%, #c81711 100%);">
+                            <div class="stat-header">
+                                <span class="stat-title" style="color: white;">Family Rooms</span>
+                                <div class="stat-icon gold" style="color: white;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="familyRoomsCount" style="color: white;">5</div>
+                            <div class="stat-label" style="color: white;">Available</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #243264 0%, #c81711 100%);">
+                            <div class="stat-header">
+                                <span class="stat-title" style="color: white;">Dormitory</span>
+                                <div class="stat-icon green" style="color: white;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 4v16" />
+                                        <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+                                        <path d="M2 17h20" />
+                                        <path d="M6 8v9" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="dormitoryCount" style="color: white;">24</div>
+                            <div class="stat-label" style="color: white;">Beds Available</div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Booking Summary -->
+                    <div class="summary-section">
+                        <div class="summary-card">
+                            <div class="summary-header">
+                                <h3>Booking Summary</h3>
+                            </div>
+                            <div class="summary-body">
+                                <div class="summary-item">
+                                    <span class="summary-label">Room Type</span>
+                                    <span class="summary-value" id="summaryRoom">Not Selected</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Check-in</span>
+                                    <span class="summary-value" id="summaryCheckin">-</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Duration</span>
+                                    <span class="summary-value" id="summaryDuration">3 Hours</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Base Price</span>
+                                    <span class="summary-value" id="summaryBase">Rs. 0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">GST (5%)</span>
+                                    <span class="summary-value" id="summaryTax">Rs. 0</span>
+                                </div>
+                                <div class="summary-total">
+                                    <span class="total-label">Total Amount</span>
+                                    <span class="total-amount" id="summaryTotal">Rs. 0</span>
+                                </div>
+                                <button class="btn btn-accent btn-full btn-lg" style="margin-top: 20px;"
+                                    onclick="proceedToPayment()" id="proceedBtn" disabled>
+                                    Proceed to Payment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!--  PAYMENT PAGE -->
+
+    <main class="page" id="paymentPage">
+        <section class="payment-page">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Secure Payment</h1>
+                    <p>Choose your preferred payment method</p>
+                </div>
+
+                <div class="payment-grid">
+                    <div class="payment-methods">
+                        <h3 class="section-title">Payment Method</h3>
+
+                        <div class="payment-option selected" onclick="selectPayment(this, 'upi')">
+                            <div class="payment-radio"></div>
+                            <div class="payment-icon">
+
+                            </div>
+                            <div class="payment-info">
+                                <h4>UPI Payment</h4>
+                                <p>Pay using any UPI app</p>
+                            </div>
+                        </div>
+
+                        <div class="payment-option" onclick="selectPayment(this, 'card')">
+                            <div class="payment-radio"></div>
+                            <div class="payment-icon">
+
+                            </div>
+                            <div class="payment-info">
+                                <h4>Credit / Debit Card</h4>
+                                <p>Visa, Mastercard, RuPay</p>
+                            </div>
+                        </div>
+
+                        <!-- UPI QR Code -->
+                        <div id="upiSection" style="margin-top: 20px;">
+                            <div class="qr-code">
+                                <img src="ChatGPT Image Feb 26, 2026, 04_20_09 PM.png" alt="" width="150" height="150">
+                            </div>
+                            <p
+                                style="text-align: center; margin-top: 12px; font-size: 0.875rem; color: var(--text-medium);">
+                                Scan QR code with any UPI app
+                            </p>
+                        </div>
+
+                        <!-- Card Form -->
+                        <div id="cardSection" class="card-form hidden">
+                            <div class="card-input">
+                                <label class="form-label">Card Number</label>
+                                <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                            </div>
+                            <div class="card-input">
+                                <label class="form-label">Cardholder Name</label>
+                                <input type="text" class="form-input" placeholder="Name on card">
+                            </div>
+                            <div class="card-row">
+                                <div class="card-input">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="card-input">
+                                    <label class="form-label">CVV</label>
+                                    <input type="password" class="form-input" placeholder="***" maxlength="3">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="payment-details">
+                        <h3 class="section-title">Order Summary</h3>
+                        <div class="summary-item">
+                            <span class="summary-label">Room Type</span>
+                            <span class="summary-value" id="paymentRoom">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Check-in</span>
+                            <span class="summary-value" id="paymentCheckin">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Duration</span>
+                            <span class="summary-value" id="paymentDuration">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">PNR Number</span>
+                            <span class="summary-value" id="paymentPnr">-</span>
+                        </div>
+                        <div class="summary-total">
+                            <span class="total-label">Amount Payable</span>
+                            <span class="total-amount" id="paymentTotal">Rs. 0</span>
+                        </div>
+                        <button class="btn btn-success btn-full btn-lg" style="margin-top: 20px;"
+                            onclick="processPayment()">Pay Securely</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <!-- CONFIRMATION PAGE -->
+
+    <main class="page" id="confirmationPage">
+        <section class="confirmation-page">
+            <div class="confirmation-card">
+                <div class="confirmation-header">
+                    <div class="success-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20,6 9,17 4,12" />
+                        </svg>
+                    </div>
+                    <h1>Booking Confirmed</h1>
+                    <p>Your retiring room has been successfully booked</p>
+                </div>
+                <div class="confirmation-body">
+                    <div class="booking-id">
+                        <div class="booking-id-label">Booking ID</div>
+                        <div class="booking-id-value" id="bookingId">RR-2024-XXXXXX</div>
+                    </div>
+                    <div class="confirmation-details">
+                        <div class="detail-row">
+                            <span class="detail-label">PNR Number</span>
+                            <span class="detail-value" id="confirmPnr">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Room Type</span>
+                            <span class="detail-value" id="confirmRoom">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Check-in</span>
+                            <span class="detail-value" id="confirmCheckin">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Duration</span>
+                            <span class="detail-value" id="confirmDuration">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Amount Paid</span>
+                            <span class="detail-value" id="confirmAmount">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Payment Method</span>
+                            <span class="detail-value" id="confirmPayment">-</span>
+                        </div>
+                    </div>
+                    <div class="confirmation-actions">
+                        <button class="btn btn-primary" onclick="downloadInvoice()">Download Invoice</button>
+                        <button class="btn btn-secondary" onclick="navigateTo('booking')">
+                            Book Another Room
+                        </button>
+                        <button class="btn btn-secondary" onclick="navigateTo('login')">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <!-- ADMIN DASHBOARD PAGE -->
+
+    <main class="page" id="adminPage">
+        <section class="admin-page">
+            <div class="container">
+                <div class="page-header">
+                    <h1><b>Admin Dashboard</b></h1>
+                    <p><b>Manage rooms, view bookings, and track revenue</b></p>
+                </div>
+
+                <!-- Admin Stats -->
+                <div class="admin-stats">
+
+                    <div class="admin-stat-card revenue">
+                        <div class="admin-stat-content">
+                            <div class="admin-stat-value" id="totalRevenue">Rs. 0</div>
+                            <div class="admin-stat-label">Total Revenue</div>
+                        </div>
+                        <img src="increase.png" alt="">
+                    </div>
+
+                    <div class="admin-stat-card bookings">
+                        <div class="admin-stat-content">
+                            <div class="admin-stat-value" id="totalBookings">0</div>
+                            <div class="admin-stat-label">Total Bookings</div>
+                        </div>
+                        <img src="19296430781580120699-128.png" alt="">
+                    </div>
+
+                    <div class="admin-stat-card rooms">
+                        <div class="admin-stat-content">
+                            <div class="admin-stat-value" id="totalRooms">0</div>
+                            <div class="admin-stat-label">Rooms Available</div>
+                        </div>
+                        <img src="13703107221582823582-128.png" alt="">
+                    </div>
+
+                </div>
+
+
+                <div class="admin-grid">
+                    <div>
+                        <!-- Booking History -->
+                        <div class="booking-history">
+                            <div class="table-header">
+                                <h3>Booking History</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Booking ID</th>
+                                            <th>PNR</th>
+                                            <th>Room</th>
+                                            <th>Check-In Date</th>
+                                            <th>Check-In Time</th>
+                                            <th>Booked On</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="bookingTableBody">
+                                        <!-- Dynamically populated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- EDIT BOOKING MODAL -->
+                    <div class="modal-overlay" id="editBookingModal">
+                        <div class="modal">
+                            <div class="modal-header">
+                                <h3>Edit Booking</h3>
+                                <button class="modal-close" onclick="closeEditModal()"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <input type="hidden" id="editBookingId">
+
+                                <div class="form-group">
+                                    <label class="form-label">Room</label>
+                                    <input type="text" class="form-input" id="editRoom">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Check-In Date</label>
+                                    <input type="date" class="form-input" id="editDate">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Check-In Time</label>
+                                    <input type="time" class="form-input" id="editTime">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Amount</label>
+                                    <input type="number" class="form-input" id="editAmount">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-input" id="editStatus">
+                                        <option value="Confirmed">Confirmed</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+
+                                <button class="btn btn-primary btn-full" onclick="saveBookingChanges()">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Room Management -->
+                    <div class="room-management">
+                        <h3 style="margin-bottom: 20px;">Room Availability Control</h3>
+
+                        <div class="room-control">
+                            <div class="room-control-info">
+                                <h4>Single Room AC</h4>
+                                <p>Base: Rs. 450/3hrs</p>
+                            </div>
+                            <div class="room-control-actions">
+                                <button class="qty-btn" onclick="adjustRoomQty('singleAC', -1)">-</button>
+                                <span class="qty-value" id="singleACQty">6</span>
+                                <button class="qty-btn" onclick="adjustRoomQty('singleAC', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="room-control">
+                            <div class="room-control-info">
+                                <h4>Single Room Non-AC</h4>
+                                <p>Base: Rs. 250/3hrs</p>
+                            </div>
+                            <div class="room-control-actions">
+                                <button class="qty-btn" onclick="adjustRoomQty('singleNonAC', -1)">-</button>
+                                <span class="qty-value" id="singleNonACQty">4</span>
+                                <button class="qty-btn" onclick="adjustRoomQty('singleNonAC', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="room-control">
+                            <div class="room-control-info">
+                                <h4>Double Room AC</h4>
+                                <p>Base: Rs. 750/3hrs</p>
+                            </div>
+                            <div class="room-control-actions">
+                                <button class="qty-btn" onclick="adjustRoomQty('doubleAC', -1)">-</button>
+                                <span class="qty-value" id="doubleACQty">6</span>
+                                <button class="qty-btn" onclick="adjustRoomQty('doubleAC', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="room-control">
+                            <div class="room-control-info">
+                                <h4>Double Room Non-AC</h4>
+                                <p>Base: Rs. 400/3hrs</p>
+                            </div>
+                            <div class="room-control-actions">
+                                <button class="qty-btn" onclick="adjustRoomQty('doubleNonAC', -1)">-</button>
+                                <span class="qty-value" id="doubleNonACQty">4</span>
+                                <button class="qty-btn" onclick="adjustRoomQty('doubleNonAC', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="room-control">
+                            <div class="room-control-info">
+                                <h4>Family Room</h4>
+                                <p>Base: Rs. 1200/3hrs</p>
+                            </div>
+                            <div class="room-control-actions">
+                                <button class="qty-btn" onclick="adjustRoomQty('family', -1)">-</button>
+                                <span class="qty-value" id="familyQty">5</span>
+                                <button class="qty-btn" onclick="adjustRoomQty('family', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="room-control">
+                            <div class="room-control-info">
+                                <h4>Dormitory Bed</h4>
+                                <p>Base: Rs. 150/3hrs</p>
+                            </div>
+                            <div class="room-control-actions">
+                                <button class="qty-btn" onclick="adjustRoomQty('dormitory', -1)">-</button>
+                                <span class="qty-value" id="dormitoryQty">24</span>
+                                <button class="qty-btn" onclick="adjustRoomQty('dormitory', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-full" style="margin-top: 20px;" onclick="saveRoomSettings()">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PROFILE MODAL -->
+
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>User Profile</h3>
+                <button class="modal-close" onclick="closeProfileModal()"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">PNR Number</label>
+                    <input type="text" class="form-input" id="profilePnr" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Train</label>
+                    <input type="text" class="form-input" id="profileTrain" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Route</label>
+                    <input type="text" class="form-input" id="profileRoute" readonly>
+                </div>
+                <h4 style="margin: 24px 0 16px;">Booking History</h4>
+                <div id="profileBookings">
+                    <p style="color: var(--text-light); font-size: 0.9rem;">No bookings yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ADMIN LOGIN MODAL -->
+
+    <div class="modal-overlay" id="adminLoginModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Admin Login</h3>
+                <button class="modal-close" onclick="closeAdminLoginModal()"></button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Admin Password</label>
+                        <input type="password" class="form-input" id="adminPassword" placeholder="Enter admin password"
+                            required>
+                        <p class="form-hint">Default: admin</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
